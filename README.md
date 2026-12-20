@@ -3,7 +3,7 @@ A personal voice chat application that communicates on the local network.
 Windows only, written in Rust with Dear ImGui. One program does both jobs: it can host a room or join one.
 
 ## Use
-1. Build with `cargo build --release`. The program is `target/release/personal_discord.exe`; copy that one file to the other PC.
+1. Run `powershell -ExecutionPolicy Bypass -File package.ps1`. It creates `dist/Voice Chat.exe`, plus a zip of it for sharing. Copy the program to both PCs; there is nothing to install.
 2. On one PC, click **Host a room**. If Windows Firewall asks, allow access on the type of network you are using. The window shows the address to give to others.
 3. On the other PC, type that address and click **Join**.
 
@@ -17,7 +17,7 @@ The host's firewall is usually blocking UDP port 47800. On the host, in PowerShe
 New-NetFirewallRule -DisplayName "Voice Chat" -Direction Inbound -Protocol UDP -LocalPort 47800 -RemoteAddress LocalSubnet -Action Allow
 ```
 
-If a blocking rule for `personal_discord.exe` already exists (from clicking Cancel on the firewall prompt), delete it too: block rules win.
+If a blocking rule for `Voice Chat.exe` already exists (from clicking Cancel on the firewall prompt), delete it too: block rules win.
 
 ## How it works
 - `src/net.rs`: the UDP protocol, the server (relays each person's voice to everyone else) and the client.

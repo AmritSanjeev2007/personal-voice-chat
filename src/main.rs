@@ -10,12 +10,16 @@ use std::sync::{Arc, atomic::Ordering::Relaxed, mpsc::channel};
 use audio::{Audio, DeviceList};
 use cpal::DeviceId;
 use dear_app::{
-    AppConfig, RedrawMode, Theme, WgpuConfig, WgpuPreset,
+    AppConfig, Application, FrameContext, GpuContext, InitializedContext, RedrawMode, RunError,
+    Theme, WgpuConfig, WgpuPreset,
     imgui::{Condition, NumericFormat, StyleColor, Ui, WindowFlags},
-    run_ui,
 };
 use net::{Client, DEFAULT_PORT, Server};
 use state::{Link, Shared, lock};
+use winit::{
+    platform::windows::{IconExtWindows, WindowExtWindows},
+    window::Icon,
+};
 
 const GREEN: [f32; 4] = [0.35, 0.85, 0.45, 1.0];
 const RED: [f32; 4] = [0.95, 0.45, 0.40, 1.0];
@@ -203,6 +207,26 @@ impl App {
     }
 }
 
+impl Application for App {
+    fn initialized(
+        &mut self,
+        context: &mut InitializedContext<'_>,
+        _gpu: &mut GpuContext<'_>,
+    ) -> Result<(), RunError> {
+        // build.rs embeds assets/icon.ico as resource 1.
+        let icon = |size: u32| Icon::from_resource(1, Some((size, size).into())).ok();
+        let window = context.window();
+        window.set_window_icon(icon(32));
+        window.set_taskbar_icon(icon(256));
+        Ok(())
+    }
+
+    fn frame(&mut self, context: &mut FrameContext<'_>) -> Result<(), RunError> {
+        self.draw(context.ui());
+        Ok(())
+    }
+}
+
 fn wrapped(ui: &Ui, color: [f32; 4], text: &str) {
     let _color = ui.push_style_color(StyleColor::Text, color);
     ui.text_wrapped(text);
@@ -251,8 +275,7 @@ fn main() {
         },
         ..AppConfig::default()
     };
-    let mut app = App::new();
-    if let Err(e) = run_ui(config, move |ui| app.draw(ui)) {
+    if let Err(e) = dear_app::run(config, App::new()) {
         show_fatal(&format!("Voice Chat could not start:\n{e}"));
         std::process::exit(1);
     }
